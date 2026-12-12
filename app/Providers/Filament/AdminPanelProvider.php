@@ -49,7 +49,7 @@ class AdminPanelProvider extends PanelProvider
             ->spa()
             ->darkMode()
             ->sidebarCollapsibleOnDesktop()
-            ->globalSearch(false)
+            ->globalSearchKeyBindings(['ctrl+k', 'command+k'])
             ->navigationGroups(['Gestión', 'Registros', 'Configuración'])
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')
