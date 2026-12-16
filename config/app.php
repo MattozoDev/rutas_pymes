@@ -69,6 +69,8 @@ return [
 
     'zona_horaria_negocio' => env('APP_BUSINESS_TIMEZONE', 'America/Santiago'),
 
+    'dias_enlace_comprobante' => (int) env('COMPROBANTE_ENLACE_DIAS', 30),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

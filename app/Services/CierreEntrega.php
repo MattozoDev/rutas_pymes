@@ -15,14 +15,21 @@ final class CierreEntrega
 {
     public function __construct(private ComprobanteDigital $comprobanteDigital) {}
 
-    public function marcarEnCamino(Entrega $entrega): void
+    /**
+     * Devuelve true solo si la entrega pasó a "en camino" en esta llamada, para no avisar dos veces al cliente.
+     */
+    public function marcarEnCamino(Entrega $entrega): bool
     {
-        DB::transaction(function () use ($entrega): void {
+        return DB::transaction(function () use ($entrega): bool {
+            $estadoActual = Entrega::query()->whereKey($entrega->getKey())->lockForUpdate()->value('estado');
+
+            if ($estadoActual !== EstadoEntrega::Asignada) {
+                return false;
+            }
+
             $this->iniciarRutaSiCorresponde($entrega);
 
-            if ($entrega->estado === EstadoEntrega::Asignada) {
-                $entrega->update(['estado' => EstadoEntrega::EnCamino]);
-            }
+            return $entrega->update(['estado' => EstadoEntrega::EnCamino]);
         });
     }
 

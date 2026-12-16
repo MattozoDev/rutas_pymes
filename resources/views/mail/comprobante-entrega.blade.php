@@ -22,7 +22,9 @@ Hola {{ $comprobante->pedido?->cliente?->nombre }}, **{{ $comprobante->empresa?-
 Ver comprobante
 </x-mail::button>
 
-Puedes guardar el comprobante como PDF desde el enlace. Si no reconoces esta entrega, responde a este correo.
+El enlace estará disponible por {{ config('app.dias_enlace_comprobante') }} días; puedes guardar el comprobante como PDF. Si no reconoces esta entrega, responde a este correo.
+
+[Aviso de privacidad]({{ route('privacidad') }})
 
 {{ $comprobante->empresa?->nombre }}
 </x-mail::message>

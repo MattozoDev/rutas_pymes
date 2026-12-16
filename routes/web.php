@@ -7,6 +7,8 @@ Route::redirect('/', '/admin');
 
 Route::redirect('/repartidor', '/admin/login')->name('repartidor.ingreso');
 
+Route::view('/privacidad', 'privacidad')->name('privacidad');
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/comprobantes/{comprobante}/documento', [ComprobanteController::class, 'show'])
         ->name('comprobantes.show');

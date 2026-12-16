@@ -54,6 +54,7 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('60s')
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('filament.hooks.leaflet'))
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn (): View => view('filament.hooks.privacidad'))
             ->homeUrl(fn (): string => auth()->user()?->esRepartidor() ? MisEntregas::getUrl() : Inicio::getUrl())
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

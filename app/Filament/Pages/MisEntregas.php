@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Enums\EstadoEntrega;
 use App\Models\Entrega;
 use App\Models\Repartidor;
+use App\Services\AvisoEnCamino;
 use App\Services\CierreEntrega;
 use App\Services\ComprobanteDigital;
 use App\Services\PlanificadorRuta;
@@ -106,9 +107,14 @@ class MisEntregas extends Page
             ->icon(Heroicon::OutlinedTruck)
             ->color('gray')
             ->action(function (array $arguments): void {
-                app(CierreEntrega::class)->marcarEnCamino($this->entregaPropia($arguments['entrega']));
+                $entrega = $this->entregaPropia($arguments['entrega']);
+                $cambioDeEstado = app(CierreEntrega::class)->marcarEnCamino($entrega);
 
                 unset($this->entregas);
+
+                if ($cambioDeEstado) {
+                    $this->avisarEnCamino($entrega);
+                }
             });
     }
 
@@ -213,6 +219,29 @@ class MisEntregas extends Page
 
                 $notificacion->send();
             });
+    }
+
+    private function avisarEnCamino(Entrega $entrega): void
+    {
+        $avisoEnCamino = app(AvisoEnCamino::class);
+        $llegada = $avisoEnCamino->llegadaEstimada($entrega);
+        $correoEnviado = $avisoEnCamino->enviarAlCliente($entrega, $llegada);
+
+        Notification::make()
+            ->success()
+            ->title($llegada !== null ? 'En camino · llegada aprox. '.$llegada->format('H:i') : 'En camino')
+            ->body($correoEnviado
+                ? 'Se avisó al cliente por correo.'
+                : 'No se envió correo al cliente. Puedes avisarle por WhatsApp.')
+            ->persistent()
+            ->actions([
+                Action::make('avisarPorWhatsapp')
+                    ->label('Avisar por WhatsApp')
+                    ->button()
+                    ->color('success')
+                    ->url($avisoEnCamino->enlaceWhatsapp($entrega, $llegada), shouldOpenInNewTab: true),
+            ])
+            ->send();
     }
 
     private function entregaPropia(string $entregaId): Entrega

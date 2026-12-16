@@ -47,6 +47,7 @@
         .verificacion { margin-top: 28px; padding: 14px 16px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 13px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .verificacion code { font-size: 15px; font-weight: 700; letter-spacing: 1px; }
         .verificacion a { color: var(--azul); word-break: break-all; }
+        .pie a { color: var(--azul); }
         .pie { margin-top: 20px; font-size: 12px; color: var(--suave); text-align: center; }
         @media (max-width: 640px) {
             .hoja { padding: 20px; border-radius: 0; border-left: 0; border-right: 0; }
@@ -166,10 +167,11 @@
             <div style="flex:1; min-width: 240px">
                 <div class="muted">Verifica este comprobante en línea</div>
                 <a href="{{ $urlPublica }}">{{ $urlPublica }}</a>
+                <div class="muted">Enlace disponible hasta el {{ $vence->copy()->timezone($zona)->format('d/m/Y') }}.</div>
             </div>
         </section>
 
-        <p class="pie">Documento generado por rutapyme a partir del registro del repartidor. No constituye documento tributario.</p>
+        <p class="pie">Documento generado por rutapyme a partir del registro del repartidor. No constituye documento tributario. <a href="{{ route('privacidad') }}">Aviso de privacidad</a></p>
     </main>
 
     <script>

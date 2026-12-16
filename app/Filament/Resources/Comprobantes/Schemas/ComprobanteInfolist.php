@@ -75,7 +75,7 @@ class ComprobanteInfolist
                                     ->fontFamily('mono')
                                     ->copyable(),
                                 TextEntry::make('enlace')
-                                    ->label('Enlace público para el cliente')
+                                    ->label(sprintf('Enlace público para el cliente (vence en %d días)', config('app.dias_enlace_comprobante')))
                                     ->state(fn (Comprobante $record): string => app(ComprobanteDigital::class)->urlPublica($record))
                                     ->limit(60)
                                     ->copyable()

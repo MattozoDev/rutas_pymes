@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Mail\ComprobanteEntregaMail;
 use App\Models\Comprobante;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 
@@ -19,18 +20,39 @@ final class ComprobanteDigital
         'entrega.vehiculo',
     ];
 
-    public function urlPublica(Comprobante $comprobante): string
+    public function vencimientoEnlace(): CarbonInterface
     {
-        return URL::signedRoute('comprobantes.publico', ['comprobante' => $comprobante->id]);
+        return now()->addDays(config('app.dias_enlace_comprobante'));
     }
 
-    public function urlEvidencia(Comprobante $comprobante): ?string
+    /**
+     * Los enlaces enviados antes de que existiera el vencimiento se cuentan desde la emisión.
+     */
+    public function vencimientoEnlaceSinFecha(Comprobante $comprobante): ?CarbonInterface
+    {
+        return $comprobante->emitido_at?->copy()->addDays(config('app.dias_enlace_comprobante'));
+    }
+
+    public function urlPublica(Comprobante $comprobante, ?CarbonInterface $vence = null): string
+    {
+        return URL::temporarySignedRoute(
+            'comprobantes.publico',
+            $vence ?? $this->vencimientoEnlace(),
+            ['comprobante' => $comprobante->id],
+        );
+    }
+
+    public function urlEvidencia(Comprobante $comprobante, ?CarbonInterface $vence = null): ?string
     {
         if ($comprobante->evidencia_path === null) {
             return null;
         }
 
-        return URL::signedRoute('comprobantes.evidencia', ['comprobante' => $comprobante->id]);
+        return URL::temporarySignedRoute(
+            'comprobantes.evidencia',
+            $vence ?? $this->vencimientoEnlace(),
+            ['comprobante' => $comprobante->id],
+        );
     }
 
     public function codigoVerificacion(Comprobante $comprobante): string
@@ -46,14 +68,8 @@ final class ComprobanteDigital
         return strtoupper(substr($huella, 0, 4).'-'.substr($huella, 4, 4));
     }
 
-    public function enlaceWhatsapp(Comprobante $comprobante): string
+    public function enlaceWhatsapp(Comprobante $comprobante, ?CarbonInterface $vence = null): string
     {
-        $telefono = preg_replace('/\D+/', '', (string) $comprobante->pedido?->cliente?->telefono);
-
-        if ($telefono !== '' && strlen($telefono) === 9) {
-            $telefono = '56'.$telefono;
-        }
-
         $texto = sprintf(
             'Hola %s, %s ha registrado la entrega de tu pedido %s (%s). Revisa tu comprobante %s aquí: %s',
             $comprobante->pedido?->cliente?->nombre,
@@ -61,10 +77,10 @@ final class ComprobanteDigital
             $comprobante->pedido?->codigo,
             mb_strtolower((string) $comprobante->resultado?->getLabel()),
             $comprobante->codigo,
-            $this->urlPublica($comprobante),
+            $this->urlPublica($comprobante, $vence),
         );
 
-        return 'https://wa.me/'.$telefono.'?text='.rawurlencode($texto);
+        return EnlaceWhatsapp::crear($comprobante->pedido?->cliente?->telefono, $texto);
     }
 
     public function enviarAlCliente(Comprobante $comprobante, ?string $correo = null): bool
